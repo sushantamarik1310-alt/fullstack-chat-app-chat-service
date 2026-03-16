@@ -1,13 +1,26 @@
 import { Server } from "socket.io";
 import http from "http";
 import express from "express";
+import dotenv from "dotenv";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+dotenv.config({ path: path.resolve(__dirname, "../../../.env") });
 
 const app = express();
 const server = http.createServer(app);
 
+const corsOrigin = process.env.NODE_ENV === "production" 
+  ? [process.env.FRONTEND_URL || "https://fullstack-chat-app-frontend-4gtu.onrender.com"]
+  : ["http://localhost:5173"];
+
 const io = new Server(server, {
   cors: {
-    origin: ["http://localhost:5173"],
+    origin: corsOrigin,
+    credentials: true,
   },
 });
 
